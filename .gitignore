@@ -1,0 +1,57 @@
+
+# Maven
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+# Database and generated backup files
+database-backups/
+backup-storage/
+location1/
+location2/
+*.sql
+*.sql.gz
+
+# Logs
+*.log
+logs/
+
+# IDE files
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache
+.apt_generated/
+.factorypath
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+
+# VS Code
+.vscode/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+sample-data/extracted/
+sample-data/restored-notes.txt

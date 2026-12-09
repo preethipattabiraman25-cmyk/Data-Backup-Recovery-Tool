@@ -1,0 +1,42 @@
+
+### Test 1: Get Backup History
+GET http://localhost:8080/api/backups/history
+Accept: application/json
+
+
+### Test 2: Get Backup Configurations
+GET http://localhost:8080/api/backups/configurations
+Accept: application/json
+
+
+### Test 3: Manual File Backup
+POST http://localhost:8080/api/backups/manual
+Content-Type: application/json
+Accept: application/json
+
+{
+  "fileName": "notes.txt",
+  "storageLocation": "location1"
+}
+
+
+### Test 4: Restore Backup
+POST http://localhost:8080/api/backups/restore
+Content-Type: application/json
+Accept: application/json
+
+{
+  "fileName": "notes.txt",
+  "storageLocation": "location1"
+}
+
+
+### Test 5: Save Backup Configuration
+POST http://localhost:8080/api/backups/configurations
+Content-Type: application/json
+Accept: application/json
+
+{
+  "fileName": "notes.txt",
+  "storageLocation": "location2"
+}

@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Backup & Recovery Tool</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #1e293b;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        input, select {
+            padding: 12px;
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Data Backup & Recovery Tool</h1>
+
+    <p th:if="${message}" th:text="${message}"></p>
+
+    <p>Manage your backup records easily.</p>
+
+    <!-- BACKUP DASHBOARD -->
+    <div class="card">
+        <h2>Backup Dashboard</h2>
+        <h3>
+            Total Backups:
+            <span th:text="${totalBackups}">0</span>
+        </h3>
+    </div>
+
+
+<!-- Scheduled Backup Controls -->
+<div class="card">
+    <h2>Scheduled Backup Control</h2>
+
+    <p>
+        Status:
+        <strong th:if="${schedulerRunning}" style="color: green;">
+            RUNNING
+        </strong>
+
+        <strong th:unless="${schedulerRunning}" style="color: red;">
+            PAUSED
+        </strong>
+    </p>
+
+    <form th:if="${schedulerRunning}"
+          action="/pause-scheduled-backup"
+          method="post">
+
+        <button type="submit">
+            Pause Scheduled Backup
+        </button>
+    </form>
+
+    <form th:unless="${schedulerRunning}"
+          action="/resume-scheduled-backup"
+          method="post">
+
+        <button type="submit">
+            Resume Scheduled Backup
+        </button>
+    </form>
+</div>
+
+
+
+<!-- Storage Usage Statistics -->
+<div class="card">
+    <h2>Storage Usage Statistics</h2>
+
+    <div>
+        <h3>Backup Storage - Location 1</h3>
+        <p th:text="${location1Size}">0 KB</p>
+    </div>
+
+    <div>
+        <h3>Backup Storage - Location 2</h3>
+        <p th:text="${location2Size}">0 KB</p>
+    </div>
+
+    <div>
+        <h3>Database Backup Storage</h3>
+        <p th:text="${databaseBackupSize}">0 KB</p>
+    </div>
+</div>
+
+    <!-- FILE OPERATIONS -->
+    <div class="card">
+
+        <h2>Run Actual File Backup</h2>
+
+        <form action="/run-file-backup" method="post">
+            <label>Enter Test File Name:</label>
+            <input type="text" name="fileName" value="notes.txt" required>
+
+            <br><br>
+
+            <label>Select Storage Location:</label>
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+            <button type="submit">Run Actual File Backup</button>
+        </form>
+
+        <hr>
+
+        <!-- FOLDER BACKUP -->
+        <h2>Folder Backup</h2>
+
+        <p>Create a compressed ZIP backup of an entire folder.</p>
+
+        <form action="/run-folder-backup" method="post">
+            <label>Enter Folder Name:</label>
+            <input
+                type="text"
+                name="folderName"
+                value="test-folder"
+                pattern="[a-zA-Z0-9_-]+"
+                required
+            >
+
+            <br><br>
+
+            <label>Select Storage Location:</label>
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+
+            <button type="submit">Run Folder Backup</button>
+        </form>
+
+        <hr>
+
+        <!-- RESTORE BACKUP -->
+        <h2>Restore Backup</h2>
+
+        <form action="/restore-file" method="post">
+            <label>File Name:</label>
+            <input type="text" name="fileName" value="notes.txt" required>
+
+            <br><br>
+
+            <label>Select Backup Location:</label>
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+            <button type="submit">Restore File</button>
+        </form>
+
+        <hr>
+
+        <!-- VERIFY BACKUP -->
+        <h2>Verify Backup</h2>
+
+        <form action="/verify-backup" method="post">
+            <label>File Name:</label>
+            <input type="text" name="fileName" value="notes.txt" required>
+
+            <br><br>
+
+            <label>Select Backup Location:</label>
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+            <button type="submit">Verify Backup</button>
+        </form>
+
+        <hr>
+
+        <!-- ZIP EXTRACTION -->
+        <h2>ZIP Backup Extraction</h2>
+
+        <p>Extract your compressed backup into the extracted folder.</p>
+
+        <form action="/extract-zip" method="post">
+            <label>File Name:</label>
+
+            <input
+                type="text"
+                name="fileName"
+                value="notes.txt"
+                required
+            >
+
+            <br><br>
+
+            <label>Select Backup Location:</label>
+
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+
+            <button type="submit">Extract ZIP Backup</button>
+        </form>
+
+    </div>
+
+    <!-- DATABASE BACKUP -->
+    <div class="card">
+        <h2>MySQL Database Backup</h2>
+
+        <p>Create a backup of your MySQL database.</p>
+
+        <form action="/run-database-backup" method="post">
+            <button type="submit">Run Database Backup</button>
+        </form>
+    </div>
+
+    <!-- BACKUP CONFIGURATION -->
+    <div class="card">
+        <h2>Backup Configuration</h2>
+
+        <form action="/save-configuration" method="post">
+            <label>Enter File Name:</label>
+            <input type="text" name="fileName" value="notes.txt" required>
+
+            <br><br>
+
+            <label>Select Storage Location:</label>
+            <select name="storageLocation" required>
+                <option value="location1">Storage Location 1</option>
+                <option value="location2">Storage Location 2</option>
+            </select>
+
+            <br><br>
+            <button type="submit">Save Configuration</button>
+        </form>
+    </div>
+
+    <!-- BACKUP HISTORY -->
+    <div class="card">
+        <h2>Backup History</h2>
+
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Backup Name</th>
+                <th>File Name</th>
+                <th>Storage Location</th>
+                <th>Status</th>
+                <th>Created At</th>
+            </tr>
+
+            <tr th:each="backup : ${backups}">
+                <td th:text="${backup.id}"></td>
+                <td th:text="${backup.backupName}"></td>
+                <td th:text="${backup.fileName}"></td>
+                <td th:text="${backup.storageLocation}"></td>
+                <td th:text="${backup.status}"></td>
+                <td th:text="${backup.createdAt}"></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- SAVED BACKUP CONFIGURATIONS -->
+    <div class="card">
+        <h2>Saved Backup Configurations</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>File Name</th>
+                    <th>Storage Location</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="config : ${configurations}">
+                    <td th:text="${config.id}"></td>
+                    <td th:text="${config.fileName}"></td>
+                    <td th:text="${config.storageLocation}"></td>
+                    <td th:text="${config.createdAt}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- OPERATION LOGS -->
+    <div class="card">
+        <h2>Operation Logs</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Operation</th>
+                    <th>Status</th>
+                    <th>Message</th>
+                    <th>Date and Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.id}"></td>
+                    <td th:text="${log.operationType}"></td>
+                    <td th:text="${log.status}"></td>
+                    <td th:text="${log.message}"></td>
+                    <td th:text="${log.createdAt}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
